@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0C0A07">
+<title>Risveglio Sereno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0C0A07;--bg2:#131009;--bg3:#1A150E;--bg4:#211A11;--gold:#C9A96E;--gold2:#E2C68A;--golddim:#7A5C30;--cream:#EDE0C8;--text:#C8B898;--text2:#7D6E55;--text3:#4A3E2C;--border:rgba(201,169,110,.10);--border2:rgba(201,169,110,.20);--border3:rgba(201,169,110,.35);--serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--safe-b:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+button{font-family:var(--sans);cursor:pointer;border:none;background:none}
+textarea,select,input{font-family:var(--sans)}
+/* ONBOARDING */
+#ob{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 40px;transition:opacity .7s,transform .7s}
+#ob.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.ob-glow{position:fixed;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(201,169,110,.07) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:glowP 4s ease-in-out infinite;pointer-events:none}
+@keyframes glowP{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.5}50%{transform:translate(-50%,-50%) scale(1.35);opacity:1}}
+.ob-inner{width:100%;max-width:420px;position:relative;z-index:1}
+.ob-pips{display:flex;gap:6px;margin-bottom:36px}
+.pip{height:2px;flex:1;border-radius:2px;background:var(--bg4);transition:background .4s}
+.pip.done{background:var(--gold)}
+.pip.cur{background:var(--gold2)}
+.ob-step{display:none}
+.ob-step.on{display:block;animation:obIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes obIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.ob-mark{width:52px;height:52px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative}
+.ob-mark::after{content:'';position:absolute;inset:7px;border-radius:50%;border:1px solid var(--border)}
+.ob-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px rgba(201,169,110,.6)}
+.ob-eye{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:500;text-align:center;margin-bottom:14px}
+.ob-h{font-family:var(--serif);font-size:clamp(28px,8vw,44px);font-weight:400;color:var(--cream);line-height:1.15;text-align:center;margin-bottom:14px}
+.ob-h em{font-style:italic;color:var(--gold2)}
+.ob-p{font-size:14px;color:var(--text2);text-align:center;line-height:1.75;margin-bottom:32px;max-width:360px;margin-left:auto;margin-right:auto}
+.ob-btn{width:100%;padding:15px;background:var(--gold);color:var(--bg);border-radius:100px;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .15s;-webkit-appearance:none}
+.ob-btn:active{background:var(--gold2);transform:scale(.98)}
+.ob-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.ob-opt{display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:16px;border:1px solid var(--border);background:var(--bg2);text-align:left;color:var(--text);font-size:14px;transition:border-color .2s,background .2s;-webkit-appearance:none;width:100%}
+.ob-opt:active,.ob-opt.sel{border-color:var(--gold);background:rgba(201,169,110,.08);color:var(--cream)}
+.ob-opt-ico{width:40px;height:40px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ob-opt.sel .ob-opt-ico{background:rgba(201,169,110,.12)}
+.ob-opt-txt strong{display:block;font-weight:500;margin-bottom:2px}
+.ob-opt-txt small{font-size:12px;color:var(--text2)}
+.ob-stats{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:20px 0 28px}
+.ob-stat{padding:14px 8px;text-align:center;background:var(--bg2);border-right:1px solid var(--border)}
+.ob-stat:last-child{border-right:none}
+.ob-stat strong{display:block;font-family:var(--serif);font-size:24px;color:var(--cream);font-weight:400;margin-bottom:2px}
+.ob-stat span{font-size:10px;color:var(--text2)}
+.ritual{width:96px;height:96px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative;animation:rPulse 3s ease-in-out infinite}
+@keyframes rPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,169,110,.15)}50%{box-shadow:0 0 0 18px rgba(201,169,110,0)}}
+.ritual::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1px solid var(--border)}
+.ritual-g{font-family:var(--serif);font-size:30px;color:var(--gold)}
+/* APP */
+#app{display:none;height:100%;flex-direction:column}
+#app.on{display:flex}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;padding-bottom:calc(66px + var(--safe-b))}
+.body::-webkit-scrollbar{display:none}
+/* Bottom nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(12,10,7,.93);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:8px 0 calc(8px + var(--safe-b));height:calc(62px + var(--safe-b))}
+.bn{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;padding:4px 0;color:var(--text3);font-size:9px;letter-spacing:.03em;text-transform:uppercase;transition:color .2s;-webkit-appearance:none;background:none;border:none;font-family:var(--sans)}
+.bn.on{color:var(--gold)}
+.bn svg{width:20px;height:20px;transition:transform .2s}
+.bn:active svg{transform:scale(.86)}
+/* Pages */
+.pg{display:none;min-height:100%}
+.pg.on{display:block;animation:pgIn .3s ease}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+/* Common */
+.lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);font-weight:500}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px}
+.serif{font-family:var(--serif)}
+/* HOME */
+.h-top{padding:20px 18px 0;display:flex;align-items:center;justify-content:space-between}
+.h-logo{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:17px;color:var(--cream)}
+.logo-ring{width:24px;height:24px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.h-av{width:36px;height:36px;border-radius:50%;background:rgba(201,169,110,.12);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:15px;color:var(--gold)}
+.h-hero{padding:24px 18px 18px}
+.h-lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:5px}
+.h-title{font-family:var(--serif);font-size:clamp(26px,7vw,36px);color:var(--cream);font-weight:400;line-height:1.2;margin-bottom:5px}
+.h-title em{font-style:italic;color:var(--gold2)}
+.h-sub{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:18px}
+.h-cta{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:100px;background:var(--gold);color:var(--bg);font-size:13px;font-weight:500;transition:background .2s,transform .15s;-webkit-appearance:none}
+.h-cta:active{transform:scale(.97);background:var(--gold2)}
+/* AI card */
+.ai-card{margin:0 16px 12px;padding:17px;border-radius:16px;background:var(--bg2);border:1px solid var(--border2)}
+.ai-lbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:8px}
+.ai-title{font-family:var(--serif);font-size:17px;color:var(--cream);font-weight:400;margin-bottom:5px}
+.ai-sub{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:13px}
+.ai-go{display:inline-flex;align-items:center;gap:7px;padding:10px 17px;border-radius:100px;border:1px solid var(--border2);color:var(--cream);font-size:13px;background:transparent;transition:border-color .2s,background .2s;-webkit-appearance:none}
+.ai-go:active{border-color:var(--gold);background:rgba(201,169,110,.08)}
+/* Sections */
+.sec{margin:0 16px 12px}
+.sec-hd{margin-bottom:10px}
+/* Intention */
+.int-card{display:flex;align-items:flex-start;gap:13px;padding:16px}
+.int-ring{width:33px;height:33px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.int-q{font-family:var(--serif);font-size:15px;font-style:italic;color:var(--cream);line-height:1.5;margin-bottom:4px}
+.int-badge{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:500}
+/* Emotions */
+.emo-wrap{padding:15px}
+.emo-row{display:flex;gap:7px;margin:10px 0}
+.emo-btn{flex:1;padding:10px 3px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);text-align:center;font-size:10px;color:var(--text2);transition:border-color .2s,background .2s,color .2s;-webkit-appearance:none}
+.emo-btn:active,.emo-btn.on{border-color:var(--gold);background:rgba(201,169,110,.1);color:var(--cream)}
+.emo-ico{font-size:19px;display:block;margin-bottom:3px}
+.calm-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:6px}
+.calm-row strong{color:var(--gold)}
+.calm-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.calm-fill{height:100%;background:linear-gradient(90deg,var(--golddim),var(--gold));border-radius:2px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+/* Piano */
+.piano-wrap{padding:15px}
+.piano-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.piano-prog{font-size:11px;color:var(--gold);font-weight:500}
+.piano-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border)}
+.piano-row:last-child{border-bottom:none}
+.pchk{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--bg3);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.pchk.done{background:rgba(201,169,110,.15);border-color:var(--gold)}
+.pchk svg{display:none;color:var(--gold)}
+.pchk.done svg{display:block}
+.pname{flex:1;font-size:13px;color:var(--text);transition:color .2s}
+.pname.done{color:var(--text3);text-decoration:line-through}
+.ppts{font-size:10px;padding:3px 8px;border-radius:100px;background:var(--bg4);color:var(--text2);border:1px solid var(--border);transition:all .2s;white-space:nowrap}
+.piano-row.done .ppts{background:rgba(201,169,110,.1);color:var(--gold);border-color:var(--border2)}
+/* Featured */
+.feat{margin:0 16px 12px;border-radius:16px;overflow:hidden;border:1px solid var(--border);min-height:170px;display:flex;align-items:flex-end;position:relative;cursor:pointer;background:linear-gradient(145deg,#0f1e16,#0b1410);transition:transform .2s}
+.feat:active{transform:scale(.99)}
+.feat-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(12,10,7,.98) 0%,rgba(12,10,7,.18) 100%)}
+.feat-cnt{position:relative;z-index:1;padding:18px;width:100%}
+.feat-lbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:5px}
+.feat-title{font-family:var(--serif);font-size:21px;color:var(--cream);font-weight:400;line-height:1.25;margin-bottom:5px}
+.feat-meta{font-size:11px;color:var(--text2);margin-bottom:13px}
+.feat-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:100px;background:var(--gold);color:var(--bg);font-size:12px;font-weight:500;-webkit-appearance:none}
+.feat-btn:active{background:var(--gold2)}
+/* Wisdom */
+.wisdom-sec{padding:0 16px 20px}
+.wisdom-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.wisdom-see{font-size:12px;color:var(--gold)}
+.w-card{padding:15px;margin-bottom:9px;border-radius:14px}
+.w-title{font-family:var(--serif);font-size:15px;color:var(--gold2);font-weight:400;margin-bottom:6px}
+.w-body{font-size:13px;color:var(--text2);line-height:1.7}
+/* PAGE HEAD */
+.ph{padding:22px 18px 0}
+.ph-title{font-family:var(--serif);font-size:clamp(24px,6vw,32px);color:var(--cream);font-weight:400;margin-bottom:4px}
+.ph-sub{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px}
+/* TABS */
+.tabs{overflow-x:auto;padding:0 16px 14px;display:flex;gap:8px;border-bottom:1px solid var(--border);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 16px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;white-space:nowrap;transition:all .2s;-webkit-appearance:none}
+.tab.on{background:var(--gold);border-color:var(--gold);color:var(--bg);font-weight:500}
+.tab:active{transform:scale(.96)}
+/* STUDI */
+.studi-list{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.s-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s}
+.s-card:active{transform:scale(.99);border-color:var(--border2)}
+.s-img{height:145px;position:relative;display:flex;align-items:flex-end}
+.s-img-bg{position:absolute;inset:0}
+.s-img-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(12,10,7,.97) 0%,transparent 55%)}
+.s-info{position:relative;z-index:1;padding:13px 15px}
+.s-author{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:3px}
+.s-name{font-family:var(--serif);font-size:18px;color:var(--cream);font-weight:400;line-height:1.25}
+.s-body{padding:13px 15px}
+.s-desc{font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:11px}
+.s-foot{display:flex;align-items:center;gap:9px}
+.s-pw{flex:1}
+.s-pl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.s-pb{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.s-pf{height:100%;background:var(--gold);border-radius:2px}
+.s-pct{font-size:11px;color:var(--gold);font-weight:500}
+/* READER */
+#reader{display:none;position:fixed;inset:0;z-index:500;background:var(--bg);overflow-y:auto;animation:pgIn .3s ease}
+#reader.on{display:block}
+.r-head{position:sticky;top:0;z-index:10;background:rgba(12,10,7,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.r-back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);padding:6px 0}
+.r-pb{height:2px;background:var(--bg4)}
+.r-pf{height:100%;background:var(--gold);transition:width .1s}
+.r-hero{padding:36px 22px 28px;text-align:center;background:linear-gradient(180deg,rgba(201,169,110,.04) 0%,transparent 100%);border-bottom:1px solid var(--border)}
+.r-author{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;font-weight:500}
+.r-title{font-family:var(--serif);font-size:clamp(24px,7vw,38px);color:var(--cream);font-weight:400;line-height:1.2}
+.r-content{padding:28px 22px 80px;max-width:660px;margin:0 auto}
+.r-p{font-family:var(--serif);font-size:17px;color:var(--text);line-height:1.85;margin-bottom:24px;font-weight:300;letter-spacing:.01em}
+.r-h2{font-family:var(--serif);font-size:21px;color:var(--cream);font-weight:400;margin:32px 0 14px;line-height:1.3}
+.r-quote{margin:28px 0;padding:18px 18px 18px 22px;border-left:2px solid var(--gold);background:rgba(201,169,110,.04);border-radius:0 12px 12px 0}
+.r-quote p{font-family:var(--serif);font-size:17px;font-style:italic;color:var(--cream);line-height:1.7;font-weight:300}
+.r-ex{margin:24px 0;padding:18px;background:var(--bg2);border:1px solid var(--border2);border-radius:14px}
+.r-ex-lbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:9px;font-weight:500}
+.r-ex p{font-size:14px;color:var(--text);line-height:1.7}
+.r-done{display:block;width:100%;padding:14px;background:var(--gold);color:var(--bg);border-radius:100px;font-size:14px;font-weight:500;text-align:center;margin-top:14px;transition:background .2s;-webkit-appearance:none}
+.r-done:active{background:var(--gold2)}
+/* MASTERCLASS */
+.mc-list{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.mc-sec-lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);font-weight:500;margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.mc-sec-lbl::before{content:'';width:12px;height:1px;background:var(--golddim)}
+.mc-feat{border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--bg2);transition:transform .2s}
+.mc-feat:active{transform:scale(.99)}
+.mc-fv{height:170px;position:relative;display:flex;align-items:center;justify-content:center}
+.mc-fbg{position:absolute;inset:0}
+.mc-fbg::after{content:'';position:absolute;inset:0;background:rgba(12,10,7,.42)}
+.mc-play{width:58px;height:58px;border-radius:50%;background:rgba(201,169,110,.9);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:transform .2s,background .2s}
+.mc-play:active{transform:scale(.9);background:var(--gold2)}
+.mc-play svg{color:var(--bg);margin-left:4px}
+.mc-fb{padding:15px 17px 18px}
+.mc-badge{display:inline-block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--border2);padding:3px 10px;border-radius:100px;margin-bottom:7px}
+.mc-ftitle{font-family:var(--serif);font-size:19px;color:var(--cream);font-weight:400;line-height:1.3;margin-bottom:7px}
+.mc-fdesc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.mc-fmeta{font-size:11px;color:var(--text3)}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .2s}
+.mc-card:active{transform:scale(.97)}
+.mc-thumb{height:95px;position:relative;display:flex;align-items:center;justify-content:center}
+.mc-tbg{position:absolute;inset:0}
+.mc-tbg::after{content:'';position:absolute;inset:0;background:rgba(12,10,7,.4)}
+.mc-cplay{width:34px;height:34px;border-radius:50%;background:rgba(201,169,110,.88);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.mc-cplay svg{color:var(--bg);margin-left:2px}
+.mc-cb{padding:9px 12px 11px}
+.mc-cname{font-size:12px;color:var(--text);line-height:1.4;margin-bottom:3px}
+.mc-cmeta{font-size:10px;color:var(--text3)}
+/* AI MODAL */
+#aiModal{display:none;position:fixed;inset:0;z-index:800;background:rgba(12,10,7,.97);overflow-y:auto;padding:24px 20px 80px;animation:pgIn .3s ease}
+#aiModal.on{display:block}
+.aim-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.aim-close{font-size:22px;color:var(--text2);padding:8px;line-height:1;-webkit-appearance:none;background:none;border:none}
+.aim-title{font-family:var(--serif);font-size:clamp(22px,6vw,30px);color:var(--cream);font-weight:400;margin-bottom:6px}
+.aim-sub{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:22px}
+.aim-lbl{font-size:12px;color:var(--text2);margin-bottom:8px}
+.aim-sel{width:100%;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--border2);color:var(--cream);font-size:14px;font-family:var(--sans);outline:none;margin-bottom:14px;-webkit-appearance:none;appearance:none}
+.aim-btn{width:100%;padding:14px;background:var(--gold);color:var(--bg);border-radius:100px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .2s;-webkit-appearance:none}
+.aim-btn:active{background:var(--gold2)}
+.aim-btn:disabled{opacity:.45}
+.aim-load{text-align:center;padding:28px 0;display:none}
+.aim-load.on{display:block}
+.spin{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--gold);margin:0 auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.aim-load-txt{font-size:13px;color:var(--text2)}
+.aim-result{margin-top:24px;padding:20px;background:rgba(201,169,110,.05);border:1px solid var(--border2);border-radius:16px;display:none;animation:obIn .5s ease both}
+.aim-result.on{display:block}
+.aim-rlbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;font-weight:500}
+.aim-rtxt{font-family:var(--serif);font-size:16px;font-style:italic;color:var(--cream);line-height:1.85;font-weight:300;white-space:pre-line}
+/* MC MODAL */
+#mcModal{display:none;position:fixed;inset:0;z-index:700;background:rgba(12,10,7,.97);overflow-y:auto;padding:24px 20px 80px;animation:pgIn .3s ease}
+#mcModal.on{display:block}
+/* DIARIO */
+.d-hero{padding:28px 18px 20px;text-align:center;background:linear-gradient(180deg,rgba(201,169,110,.05) 0%,transparent 100%);border-bottom:1px solid var(--border)}
+.d-title{font-family:var(--serif);font-size:clamp(24px,7vw,34px);color:var(--cream);font-weight:400;margin-bottom:5px}
+.d-sub{font-size:13px;color:var(--text2);line-height:1.6}
+.d-tabs{display:flex;justify-content:center;gap:18px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.dtab{font-size:13px;color:var(--text2);padding-bottom:6px;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:5px;-webkit-appearance:none;background:none;border:none;border-bottom:2px solid transparent;font-family:var(--sans)}
+.dtab.on{color:var(--cream);border-bottom-color:var(--gold)}
+.d-content{padding:22px 18px 20px}
+.d-q{font-family:var(--serif);font-size:clamp(17px,5vw,22px);color:var(--cream);font-weight:400;line-height:1.45;margin-bottom:18px}
+.d-ta{width:100%;min-height:150px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;color:var(--cream);font-size:15px;line-height:1.7;resize:none;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.d-ta:focus{border-color:var(--border2)}
+.d-ta::placeholder{color:var(--text3)}
+.d-foot{display:flex;justify-content:flex-end;margin-top:10px}
+.d-submit{display:flex;align-items:center;gap:7px;padding:11px 20px;border-radius:100px;background:var(--gold);color:var(--bg);font-size:13px;font-weight:500;transition:background .2s;-webkit-appearance:none}
+.d-submit:active{background:var(--gold2)}
+.d-submit:disabled{opacity:.4}
+.d-reflex{margin-top:18px;padding:17px;background:rgba(201,169,110,.05);border:1px solid var(--border2);border-radius:16px;display:none;animation:obIn .5s ease both}
+.d-reflex.on{display:block}
+.d-rlbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:9px;font-weight:500}
+.d-rtxt{font-family:var(--serif);font-size:16px;font-style:italic;color:var(--cream);line-height:1.75;font-weight:300}
+.d-hist{padding:0 18px 24px}
+.d-hlbl{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);font-weight:500;margin-bottom:11px}
+.d-hitem{padding:13px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:9px}
+.d-hdate{font-size:10px;color:var(--text3);margin-bottom:5px}
+.d-htxt{font-size:13px;color:var(--text2);line-height:1.6}
+/* PROFILO */
+.pro-hero{padding:26px 18px 22px;text-align:center;border-bottom:1px solid var(--border)}
+.pro-av{width:68px;height:68px;border-radius:50%;background:rgba(201,169,110,.12);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:26px;color:var(--gold);margin:0 auto 11px}
+.pro-name{font-family:var(--serif);font-size:21px;color:var(--cream);font-weight:400}
+.pro-since{font-size:12px;color:var(--text2);margin-top:4px}
+.pro-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:18px}
+.ps{padding:13px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;text-align:center}
+.ps strong{display:block;font-family:var(--serif);font-size:22px;color:var(--cream);font-weight:400;margin-bottom:2px}
+.ps span{font-size:10px;color:var(--text2)}
+.pro-sec{padding:0 18px 18px}
+.pro-item{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;font-size:13px;color:var(--text)}
+.pro-item svg{color:var(--text3);flex-shrink:0}
+/* TOAST */
+.toast{position:fixed;bottom:calc(76px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg3);border:1px solid var(--border2);color:var(--cream);padding:10px 18px;border-radius:100px;font-size:13px;z-index:9001;opacity:0;transition:all .35s;pointer-events:none;white-space:nowrap;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* BG helpers */
+.bg-f{background:linear-gradient(145deg,#0d1f18,#162e22)}
+.bg-d{background:linear-gradient(145deg,#140f1e,#1e1530)}
+.bg-o{background:linear-gradient(145deg,#0a1520,#13253a)}
+.bg-e{background:linear-gradient(145deg,#1f1508,#2e1e0a)}
+.bg-s{background:linear-gradient(145deg,#161616,#202020)}
+.bg-r{background:linear-gradient(145deg,#200d10,#2e1215)}
+.bg-g{background:linear-gradient(145deg,#0e1a14,#182a1e)}
+/* VIDEO MODAL */
+#vidModal{display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.96);flex-direction:column}
+#vidModal.on{display:flex}
+.vid-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.vid-htitle{font-family:var(--serif);font-size:15px;color:var(--cream);font-weight:400}
+.vid-close{font-size:24px;color:var(--text2);padding:6px;line-height:1;background:none;border:none}
+.vid-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:0;background:#000;position:relative}
+.vid-wrap iframe{width:100%;height:100%;border:none;position:absolute;inset:0}
+.vid-info{padding:14px 18px 24px;flex-shrink:0;background:rgba(12,10,7,.95)}
+.vid-name{font-family:var(--serif);font-size:17px;color:var(--cream);font-weight:400;margin-bottom:4px}
+.vid-meta{font-size:12px;color:var(--text2)}
+/* MC card active state */
+.mc-card.has-video .mc-tbg::before{content:'▶';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;font-size:0}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="ob">
+  <div class="ob-glow"></div>
+  <div class="ob-inner">
+    <div class="ob-pips">
+      <div class="pip cur" id="p0"></div>
+      <div class="pip" id="p1"></div>
+      <div class="pip" id="p2"></div>
+    </div>
+    <!-- Step 0 -->
+    <div class="ob-step on" id="s0">
+      <div class="ob-mark"><div class="ob-dot"></div></div>
+      <div class="ob-eye">Risveglio Sereno</div>
+      <h1 class="ob-h">Smetti di sopravvivere<br>al <em>rumore mentale.</em></h1>
+      <p class="ob-p">Un percorso di 90 giorni per trasformare l'ansia in chiarezza e la reattività in forza interiore — guidato dall'intelligenza artificiale, personalizzato per te.</p>
+      <button class="ob-btn" onclick="obGo(1)">Inizia il tuo percorso <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <!-- Step 1 -->
+    <div class="ob-step" id="s1">
+      <div class="ob-eye">La tua intenzione</div>
+      <h2 class="ob-h" style="font-size:clamp(24px,7vw,34px)">Qual è la tua<br><em>sfida principale?</em></h2>
+      <p class="ob-p" style="margin-bottom:18px">Il tuo percorso verrà personalizzato in base a questo.</p>
+      <div class="ob-opts">
+        <button class="ob-opt" onclick="pickI(this,'ansia')"><div class="ob-opt-ico">🌊</div><div class="ob-opt-txt"><strong>Ansia e stress costante</strong><small>Ritrovare calma e radicamento interiore</small></div></button>
+        <button class="ob-opt" onclick="pickI(this,'sonno')"><div class="ob-opt-ico">🌙</div><div class="ob-opt-txt"><strong>Sonno difficile</strong><small>Spegnere la mente la sera e riposare</small></div></button>
+        <button class="ob-opt" onclick="pickI(this,'focus')"><div class="ob-opt-ico">🎯</div><div class="ob-opt-txt"><strong>Mancanza di chiarezza</strong><small>Decidere con lucidità e sicurezza</small></div></button>
+        <button class="ob-opt" onclick="pickI(this,'emotivo')"><div class="ob-opt-ico">🛡️</div><div class="ob-opt-txt"><strong>Reattività emotiva</strong><small>Rispondere con saggezza invece di reagire</small></div></button>
+      </div>
+      <button class="ob-btn" id="ob1btn" onclick="obGo(2)" style="opacity:.35;pointer-events:none">Continua <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+    <!-- Step 2 -->
+    <div class="ob-step" id="s2">
+      <div class="ritual"><span class="ritual-g">✦</span></div>
+      <div class="ob-eye">Il tuo percorso inizia ora</div>
+      <h2 class="ob-h" style="font-size:clamp(22px,6vw,32px)"><em>Benvenuto</em> nel tuo<br>spazio interiore.</h2>
+      <div class="ob-stats">
+        <div class="ob-stat"><strong>847</strong><span>in cammino</span></div>
+        <div class="ob-stat"><strong>90</strong><span>giorni</span></div>
+        <div class="ob-stat"><strong>4.9★</strong><span>valutazione</span></div>
+      </div>
+      <button class="ob-btn" onclick="enterApp()">Entra nel tuo spazio <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="body" id="bdy">
+
+    <!-- HOME -->
+    <div class="pg on" id="pg-home">
+      <div class="h-top">
+        <div class="h-logo"><div class="logo-ring"><div class="logo-dot"></div></div>Risveglio</div>
+        <div class="h-av" id="hAv">M</div>
+      </div>
+      <div class="h-hero">
+        <div class="h-lbl" id="hLbl">Buongiorno</div>
+        <h1 class="h-title">Bentornato,<br><em id="hName">Marco</em>.</h1>
+        <p class="h-sub">Oggi inizia qualcosa di reale.<br>Il tuo momento di pace è adesso.</p>
+        <button class="h-cta" onclick="nav('studi')"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>Entra nel tuo spazio</button>
+      </div>
+      <!-- AI card -->
+      <div class="ai-card">
+        <div class="ai-lbl">✦ Intelligenza artificiale</div>
+        <div class="ai-title">Meditazione Personalizzata</div>
+        <div class="ai-sub">La IA crea una meditazione guidata su misura per come ti senti in questo momento — ogni volta diversa, ogni volta tua.</div>
+        <button class="ai-go" onclick="openAI()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Genera la mia meditazione</button>
+      </div>
+      <!-- Intention -->
+      <div class="sec-hd sec" style="padding-top:4px"><div class="lbl">Intenzione del giorno</div></div>
+      <div class="sec">
+        <div class="int-card card">
+          <div class="int-ring"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div><div class="int-q" id="hIntent">"Oggi scelgo di non reagire alle provocazioni"</div><div class="int-badge">✦ Intenzione registrata</div></div>
+        </div>
+      </div>
+      <!-- Emotions -->
+      <div class="sec"><div class="emo-wrap card">
+        <div class="lbl">Come ti senti ora?</div>
+        <div class="emo-row">
+          <button class="emo-btn" onclick="setEmo(this,'Triste',22)"><span class="emo-ico">😔</span>Triste</button>
+          <button class="emo-btn on" onclick="setEmo(this,'Sereno',75)"><span class="emo-ico">🌿</span>Sereno</button>
+          <button class="emo-btn" onclick="setEmo(this,'Felice',88)"><span class="emo-ico">☀️</span>Felice</button>
+          <button class="emo-btn" onclick="setEmo(this,'Radioso',100)"><span class="emo-ico">✨</span>Radioso</button>
+        </div>
+        <div class="calm-row"><span>Livello di calma</span><strong id="cPct">75%</strong></div>
+        <div class="calm-bar"><div class="calm-fill" id="cFill"></div></div>
+      </div></div>
+      <!-- Piano -->
+      <div class="sec"><div class="piano-wrap card">
+        <div class="piano-top"><div class="lbl">Piano del giorno</div><div class="piano-prog" id="pProg">1 / 4</div></div>
+        <div class="piano-row" id="pr0" onclick="togP(0)"><div class="pchk done" id="pc0"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="pname done" id="pn0">Meditazione del mattino</span><span class="ppts" id="pp0">+20 pz</span></div>
+        <div class="piano-row" id="pr1" onclick="togP(1)"><div class="pchk" id="pc1"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="pname" id="pn1">Bere 2 litri di acqua</span><span class="ppts" id="pp1">+5 pz</span></div>
+        <div class="piano-row" id="pr2" onclick="togP(2)"><div class="pchk" id="pc2"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="pname" id="pn2">Lettura guidata</span><span class="ppts" id="pp2">+15 pz</span></div>
+        <div class="piano-row" id="pr3" onclick="togP(3)"><div class="pchk" id="pc3"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><span class="pname" id="pn3">5 minuti di silenzio</span><span class="ppts" id="pp3">+30 pz</span></div>
+      </div></div>
+      <!-- Featured -->
+      <div class="sec-hd sec"><div class="lbl">In evidenza oggi</div></div>
+      <div class="feat" onclick="nav('studi')">
+        <div class="feat-ov"></div>
+        <div class="feat-cnt">
+          <div class="feat-lbl">✦ Percorso consigliato per te</div>
+          <div class="feat-title" id="fTitle">Il Potere del Qui e Ora</div>
+          <div class="feat-meta" id="fMeta">Eckhart Tolle · 15 min di presenza</div>
+          <button class="feat-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>Inizia ora</button>
+        </div>
+      </div>
+      <!-- Wisdom -->
+      <div class="wisdom-sec">
+        <div class="wisdom-hd"><div class="lbl">Pillole di saggezza</div><span class="wisdom-see">Vedi tutte ›</span></div>
+        <div class="w-card card"><div class="w-title">La Regola dei 2 Minuti</div><div class="w-body">Se un'azione per ritrovare la calma richiede meno di due minuti — come fare 10 respiri profondi o bere un bicchiere d'acqua consapevolmente — falla subito. Non rimandare la tua pace.</div></div>
+        <div class="w-card card"><div class="w-title">Respirazione 4-7-8</div><div class="w-body">Inspira dal naso per 4 secondi. Trattieni il respiro per 7 secondi. Espira lentamente dalla bocca per 8 secondi. Il tranquillante naturale del tuo sistema nervoso — usalo in ogni momento.</div></div>
+        <div class="w-card card"><div class="w-title">Il Momento Presente è Casa</div><div class="w-body">L'ansia vive nel futuro. Il rimpianto vive nel passato. La pace vive solo qui, adesso. Ogni volta che torni al respiro, torni a casa.</div></div>
+      </div>
+    </div><!-- /home -->
+
+    <!-- STUDI -->
+    <div class="pg" id="pg-studi">
+      <div class="ph"><h1 class="ph-title">Biblioteca degli Studi</h1><p class="ph-sub">Sapienza che trasforma. Ogni studio è un passo verso la tua versione più elevata.</p></div>
+      <div class="tabs">
+        <button class="tab on" onclick="setTab(this)">Tutti</button>
+        <button class="tab" onclick="setTab(this)">In corso</button>
+        <button class="tab" onclick="setTab(this)">Completati</button>
+        <button class="tab" onclick="setTab(this)">Pratici</button>
+      </div>
+      <div class="studi-list">
+        <div class="s-card" onclick="openR(0)"><div class="s-img"><div class="s-img-bg bg-f"></div><div class="s-info"><div class="s-author">Eckhart Tolle</div><div class="s-name">Il Potere del Qui e Ora: Spegnere l'Ansia</div></div></div><div class="s-body"><div class="s-desc">L'ansia non esiste nel presente; è sempre una proiezione verso un futuro incerto. L'unico spazio dove hai vero potere è questo esatto istante.</div><div class="s-foot"><div class="s-pw"><div class="s-pl">Progresso lettura</div><div class="s-pb"><div class="s-pf" id="sf0" style="width:0%"></div></div></div><div class="s-pct" id="sc0">0%</div></div></div></div>
+        <div class="s-card" onclick="openR(1)"><div class="s-img"><div class="s-img-bg bg-o"></div><div class="s-info"><div class="s-author">James Clear</div><div class="s-name">Abitudini Zen: Il Potere dell'1%</div></div></div><div class="s-body"><div class="s-desc">La vera padronanza di sé si ottiene attraverso piccoli miglioramenti quotidiani. Le trasformazioni radicali raramente funzionano a lungo termine.</div><div class="s-foot"><div class="s-pw"><div class="s-pl">Progresso lettura</div><div class="s-pb"><div class="s-pf" id="sf1" style="width:0%"></div></div></div><div class="s-pct" id="sc1">0%</div></div></div></div>
+        <div class="s-card" onclick="openR(2)"><div class="s-img"><div class="s-img-bg bg-d"></div><div class="s-info"><div class="s-author">Marco Aurelio</div><div class="s-name">Maestria Emotiva: La Via degli Stoici</div></div></div><div class="s-body"><div class="s-desc">Non abbiamo alcun controllo sugli eventi esterni. Ma abbiamo il controllo assoluto sulla nostra mente. È da qui che nasce la vera libertà.</div><div class="s-foot"><div class="s-pw"><div class="s-pl">Progresso lettura</div><div class="s-pb"><div class="s-pf" id="sf2" style="width:0%"></div></div></div><div class="s-pct" id="sc2">0%</div></div></div></div>
+        <div class="s-card" onclick="openR(3)"><div class="s-img"><div class="s-img-bg bg-g"></div><div class="s-info"><div class="s-author">Thich Nhat Hanh</div><div class="s-name">Il Miracolo della Presenza</div></div></div><div class="s-body"><div class="s-desc">Ogni respiro consapevole è un miracolo. La pace non è qualcosa da cercare altrove — è già qui, in te, in questo preciso momento.</div><div class="s-foot"><div class="s-pw"><div class="s-pl">Progresso lettura</div><div class="s-pb"><div class="s-pf" id="sf3" style="width:0%"></div></div></div><div class="s-pct" id="sc3">0%</div></div></div></div>
+        <div class="s-card" onclick="openR(4)"><div class="s-img"><div class="s-img-bg bg-e"></div><div class="s-info"><div class="s-author">Ryan Holiday</div><div class="s-name">L'Ostacolo È la Via</div></div></div><div class="s-body"><div class="s-desc">Ogni difficoltà nasconde un'opportunità. I grandi stoici non evitavano gli ostacoli — li usavano come combustibile per crescere.</div><div class="s-foot"><div class="s-pw"><div class="s-pl">Progresso lettura</div><div class="s-pb"><div class="s-pf" id="sf4" style="width:0%"></div></div></div><div class="s-pct" id="sc4">0%</div></div></div></div>
+      </div>
+    </div><!-- /studi -->
+
+    <!-- MASTERCLASS -->
+    <div class="pg" id="pg-masterclass">
+      <div class="ph"><h1 class="ph-title">Masterclass</h1><p class="ph-sub">I maestri che hanno cambiato milioni di vite — guidati dall'IA per il tuo percorso.</p></div>
+      <div class="mc-list">
+        <div>
+          <div class="mc-sec-lbl">Meditazione con IA · Esclusivo</div>
+          <div class="mc-feat" onclick="openAI()">
+            <div class="mc-fv bg-f"><div class="mc-fbg"></div><div class="mc-play"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>
+            <div class="mc-fb"><div class="mc-badge">✦ Generato dall'IA · Solo per te</div><div class="mc-ftitle">Meditazione Guidata Personalizzata</div><div class="mc-fdesc">La IA analizza il tuo stato emotivo e crea una sessione unica. Ogni giorno diversa. Ogni volta tua. Nessun'altra app lo fa.</div><div class="mc-fmeta">Illimitata · Sempre disponibile</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="mc-sec-lbl">Il rimedio immediato — Ansia & Calma</div>
+          <div class="mc-grid">
+            <div class="mc-card" onclick="playVid('Z-rmqFMHRwA','Meditazione guidata per l\'ansia','Meditazione guidata in italiano · 10 min')"><div class="mc-thumb bg-o"><div class="mc-tbg"></div><div class="mc-cplay"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Calma l'Ansia in 10 Minuti</div><div class="mc-cmeta">Video · 10 min</div></div></div>
+            <div class="mc-card" onclick="playVid('inpok4MKVLM','Rilasciare lo Stress','Meditazione per rilassamento profondo · 15 min')"><div class="mc-thumb bg-g"><div class="mc-tbg"></div><div class="mc-cplay"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Rilasciare lo Stress</div><div class="mc-cmeta">Video · 15 min</div></div></div>
+            <div class="mc-card" onclick="playVid('gz4G31le64o','Tecnica 4-7-8 per il Panico','Respirazione anti-ansia · 10 min')"><div class="mc-thumb bg-r"><div class="mc-tbg"></div><div class="mc-cplay"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Tecnica 4-7-8</div><div class="mc-cmeta">Video · 10 min</div></div></div>
+            <div class="mc-card" onclick="playVid('QS2yDmWk0vs','Body Scan · 5 Minuti','Rilassamento corporeo guidato · 5 min')"><div class="mc-thumb bg-e"><div class="mc-tbg"></div><div class="mc-cplay"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Body Scan · 5 Minuti</div><div class="mc-cmeta">Video · 5 min</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="mc-sec-lbl">Motore notturno — Sonno profondo</div>
+          <div class="mc-grid">
+            <div class="mc-card" onclick="playVid('aEqlQvczMJQ','Addormentarsi in 10 Minuti','Meditazione notturna guidata · 10 min')"><div class="mc-thumb bg-d"><div class="mc-tbg"></div><div class="mc-cplay"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Addormentarsi in 10 Minuti</div><div class="mc-cmeta">Video · 10 min</div></div></div>
+            <div class="mc-card" onclick="playVid('1vx8iUvfyCY','Rilassamento Muscolare Progressivo','Tecnica di Edmund Jacobson · 15 min')"><div class="mc-thumb bg-s"><div class="mc-tbg"></div><div class="mc-cplay"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Rilassamento Muscolare</div><div class="mc-cmeta">Video · 15 min</div></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="mc-sec-lbl">Mindset & Stoicismo</div>
+          <div class="mc-grid">
+            <div class="mc-card" onclick="playVid('w6T02g5hnT4','Come Essere Forti Emotivamente','Mindset e forza interiore · Masterclass')"><div class="mc-thumb bg-e" style="height:120px"><div class="mc-tbg"></div><div class="mc-cplay" style="width:42px;height:42px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Essere Forti Emotivamente</div><div class="mc-cmeta">Video · Masterclass</div></div></div>
+            <div class="mc-card" onclick="playVid('86x-u-tz0MA','Pensare con Chiarezza','Lucidità mentale e focus · Masterclass')"><div class="mc-thumb bg-o" style="height:120px"><div class="mc-tbg"></div><div class="mc-cplay" style="width:42px;height:42px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="mc-cb"><div class="mc-cname">Pensare con Chiarezza</div><div class="mc-cmeta">Video · Masterclass</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /masterclass -->
+
+    <!-- DIARIO -->
+    <div class="pg" id="pg-diario">
+      <div class="d-hero"><h1 class="d-title">Il Tuo Spazio Sicuro</h1><p class="d-sub">Scrivi ciò che non puoi dire ad alta voce.<br>Rifletti. Libera.</p></div>
+      <div class="d-tabs">
+        <button class="dtab on" onclick="setDtab(this,'gratitudine')">❤️ Gratitudine</button>
+        <button class="dtab" onclick="setDtab(this,'riflessione')">💡 Riflessione</button>
+        <button class="dtab" onclick="setDtab(this,'intenzione')">🎯 Intenzione</button>
+      </div>
+      <div class="d-content">
+        <div class="d-q" id="dQ">Qual è la cosa più semplice che ti ha fatto sorridere oggi?</div>
+        <textarea class="d-ta" id="dTa" placeholder="Scrivi qui i tuoi pensieri..."></textarea>
+        <div class="d-foot"><button class="d-submit" id="dBtn" onclick="subD()">Conferma <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+        <div class="d-reflex" id="dRef"><div class="d-rlbl">✦ Riflessione del percorso</div><div class="d-rtxt" id="dRtxt"></div></div>
+      </div>
+      <div class="d-hist" id="dHist" style="display:none"><div class="d-hlbl">Voci precedenti</div></div>
+    </div><!-- /diario -->
+
+    <!-- PROFILO -->
+    <div class="pg" id="pg-profilo">
+      <div class="pro-hero"><div class="pro-av" id="prAv">M</div><div class="pro-name" id="prName">Marco</div><div class="pro-since">In cammino dal <span id="prDate">oggi</span></div></div>
+      <div class="pro-stats">
+        <div class="ps"><strong id="stG">1</strong><span>giorni di fila</span></div>
+        <div class="ps"><strong id="stP">20</strong><span>punti</span></div>
+        <div class="ps"><strong id="stS">0</strong><span>studi completati</span></div>
+      </div>
+      <div class="pro-sec">
+        <div class="lbl" style="margin-bottom:11px">La mia intenzione</div>
+        <div class="pro-item"><span id="prIntent">Ridurre l'ansia e lo stress</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="pro-sec">
+        <div class="lbl" style="margin-bottom:11px">Il tuo percorso</div>
+        <div class="pro-item"><span>Percorso attivo: 90 giorni</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+        <div class="pro-item" onclick="toast('Notifiche in arrivo nella prossima versione')"><span>Notifiche mattutine</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div style="padding:0 18px 40px;text-align:center"><div style="font-size:12px;color:var(--text3);line-height:1.65">Risveglio Sereno · Accesso completo · Una tantum<br><span style="color:var(--golddim)">✦ 847 persone in cammino con te</span></div></div>
+    </div><!-- /profilo -->
+
+  </div><!-- /body -->
+
+  <!-- Bottom Nav -->
+  <nav class="bnav">
+    <button class="bn on" id="bn-home" onclick="nav('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+    <button class="bn" id="bn-studi" onclick="nav('studi')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>Studi</button>
+    <button class="bn" id="bn-masterclass" onclick="nav('masterclass')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Master</button>
+    <button class="bn" id="bn-diario" onclick="nav('diario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Diario</button>
+    <button class="bn" id="bn-profilo" onclick="nav('profilo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profilo</button>
+  </nav>
+</div><!-- /app -->
+
+<!-- READER -->
+<div id="reader">
+  <div class="r-head"><button class="r-back" onclick="closeR()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Torna agli studi</button><span style="font-size:11px;color:var(--text3)" id="rPL">0%</span></div>
+  <div class="r-pb"><div class="r-pf" id="rPF" style="width:0%"></div></div>
+  <div class="r-hero"><div class="r-author" id="rAuthor"></div><h1 class="r-title" id="rTitle"></h1></div>
+  <div class="r-content" id="rContent"></div>
+</div>
+
+<!-- AI MODAL -->
+<div id="aiModal">
+  <div class="aim-top"><div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:500">✦ Intelligenza Artificiale</div><button class="aim-close" onclick="closeAI()">✕</button></div>
+  <div class="aim-title">La tua meditazione,<br>generata adesso.</div>
+  <p class="aim-sub">Descrivi come ti senti e la IA creerà una meditazione guidata personalizzata, unica per te.</p>
+  <div class="aim-lbl">Come ti senti adesso?</div>
+  <select class="aim-sel" id="aiMood"><option value="ansioso">😰 Ansioso e stressato</option><option value="stanco">😮‍💨 Stanco e svuotato</option><option value="arrabbiato">😤 Arrabbiato o frustrato</option><option value="triste">😔 Triste o malinconico</option><option value="confuso">😶‍🌫️ Confuso, mente affollata</option><option value="sereno" selected>🌿 Abbastanza sereno</option><option value="grato">🙏 Grato e presente</option></select>
+  <div class="aim-lbl">Quanto tempo hai?</div>
+  <select class="aim-sel" id="aiTime"><option value="3">3 minuti</option><option value="5" selected>5 minuti</option><option value="10">10 minuti</option><option value="15">15 minuti</option></select>
+  <button class="aim-btn" id="aiBtn" onclick="genMed()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Genera la mia meditazione</button>
+  <div class="aim-load" id="aiLoad"><div class="spin"></div><div class="aim-load-txt">Creando la tua meditazione personalizzata…</div></div>
+  <div class="aim-result" id="aiRes"><div class="aim-rlbl">✦ La tua meditazione guidata</div><div class="aim-rtxt" id="aiTxt"></div></div>
+</div>
+
+<!-- MC MODAL -->
+<div id="mcModal">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+    <div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:500">✦ Masterclass</div>
+    <button onclick="document.getElementById('mcModal').classList.remove('on')" style="font-size:22px;color:var(--text2);padding:8px;line-height:1;background:none;border:none">✕</button>
+  </div>
+  <h2 class="r-title" id="mcT" style="margin-bottom:14px;text-align:left;font-size:clamp(20px,5vw,28px)"></h2>
+  <div id="mcB" style="font-family:var(--serif);font-size:16px;color:var(--text);line-height:1.85;font-weight:300"></div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="vidModal">
+  <div class="vid-head">
+    <div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:500">✦ Masterclass · Video</div>
+    <button class="vid-close" onclick="closeVid()">✕</button>
+  </div>
+  <div class="vid-wrap" id="vidWrap">
+    <iframe id="vidFrame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  </div>
+  <div class="vid-info">
+    <div class="vid-name" id="vidName"></div>
+    <div class="vid-meta" id="vidMeta"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// STATE
+const S={name:'Marco',intent:'ansia',piano:[true,false,false,false],pts:[20,5,15,30],total:20,entries:[],sprog:[0,0,0,0,0],curS:0};
+const INTENTS={ansia:'"Oggi scelgo di non reagire alle provocazioni"',sonno:'"Stasera lascio andare ogni pensiero e mi concedo il riposo"',focus:'"Oggi agisco con chiarezza su ciò che conta davvero"',emotivo:'"Sono più forte di ogni emozione che attraversa la mia mente"'};
+const FEAT={ansia:{t:'Il Potere del Qui e Ora',m:'Eckhart Tolle · 15 min di presenza'},sonno:{t:'Il Miracolo della Presenza',m:'Thich Nhat Hanh · 20 min notturni'},focus:{t:'Abitudini Zen: Il Potere dell\'1%',m:'James Clear · 12 min di chiarezza'},emotivo:{t:'Maestria Emotiva: La Via degli Stoici',m:'Marco Aurelio · 18 min di forza'}};
+const PINTENTS={ansia:'Ridurre l\'ansia e lo stress',sonno:'Dormire meglio',focus:'Più chiarezza e focus',emotivo:'Forza emotiva'};
+const DQ={gratitudine:'Qual è la cosa più semplice che ti ha fatto sorridere oggi?',riflessione:'Cosa vorresti lasciare andare oggi? Cosa vuoi portare con te?',intenzione:'Qual è un\'azione piccola e concreta che puoi fare oggi verso la pace interiore?'};
+const REFLEX=['La gratitudine non riguarda le grandi cose — riguarda il saper vedere la bellezza nascosta nei momenti ordinari. Continua a coltivare questa attenzione: è la pratica spirituale più potente che esista.','Ciò che hai scritto rivela una mente capace di trovare luce anche nei dettagli. È questa la vera pratica: non fuggire il quotidiano, ma abitarlo pienamente con consapevolezza.','Ogni momento di consapevolezza che registri è un seme. Con il tempo, questi semi diventano radici — e le radici ti tengono in piedi quando il vento soffia più forte.','Il semplice atto di scrivere è già un atto di presenza. Hai fatto qualcosa importante: hai prestato attenzione. Questo è il cuore di ogni pratica spirituale.'];
+
+// ONBOARDING
+let obS=0;
+function obGo(n){
+  document.getElementById('s'+obS).classList.remove('on');
+  document.getElementById('p'+obS).classList.remove('cur');document.getElementById('p'+obS).classList.add('done');
+  obS=n;
+  document.getElementById('s'+n).classList.add('on');document.getElementById('p'+n).classList.add('cur');
+}
+function pickI(el,v){
+  S.intent=v;
+  document.querySelectorAll('.ob-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');
+  const b=document.getElementById('ob1btn');b.style.opacity='1';b.style.pointerEvents='auto';
+}
+function enterApp(){
+  // Apply state
+  const f=FEAT[S.intent]||FEAT.ansia;
+  document.getElementById('hIntent').textContent=INTENTS[S.intent]||INTENTS.ansia;
+  document.getElementById('fTitle').textContent=f.t;document.getElementById('fMeta').textContent=f.m;
+  document.getElementById('prIntent').textContent=PINTENTS[S.intent]||PINTENTS.ansia;
+  ['hAv','prAv'].forEach(id=>document.getElementById(id).textContent=S.name[0].toUpperCase());
+  ['hName','prName'].forEach(id=>document.getElementById(id).textContent=S.name);
+  const h=new Date().getHours();
+  document.getElementById('hLbl').textContent=h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+  document.getElementById('prDate').textContent=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  const ob=document.getElementById('ob');ob.classList.add('out');
+  setTimeout(()=>{ob.style.display='none';document.getElementById('app').classList.add('on');setTimeout(()=>{document.getElementById('cFill').style.width='75%'},300);},700);
+}
+
+// NAV
+function nav(pg){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+pg).classList.add('on');
+  document.querySelectorAll('.bn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('bn-'+pg).classList.add('on');
+  document.getElementById('bdy').scrollTo(0,0);
+}
+
+// HOME
+function setEmo(el,n,p){
+  document.querySelectorAll('.emo-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');
+  document.getElementById('cFill').style.width=p+'%';document.getElementById('cPct').textContent=p+'%';
+  toast('Emozione registrata: '+n);
+}
+function togP(i){
+  S.piano[i]=!S.piano[i];const d=S.piano[i];
+  document.getElementById('pc'+i).classList.toggle('done',d);
+  document.getElementById('pn'+i).classList.toggle('done',d);
+  document.getElementById('pr'+i).classList.toggle('done',d);
+  S.total+=d?S.pts[i]:-S.pts[i];document.getElementById('stP').textContent=S.total;
+  document.getElementById('pProg').textContent=S.piano.filter(Boolean).length+' / 4';
+  if(d)toast('✦ Completato — ottimo lavoro!');
+}
+function setTab(el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');}
+
+// READER CONTENT
+const STUDIES=[
+  {a:'Eckhart Tolle',t:'Il Potere del Qui e Ora: Spegnere l\'Ansia',c:`<p class="r-p">L'ansia non esiste nel presente. È sempre una proiezione della mente verso un futuro incerto. Il rimpianto ti ancora a un passato che non puoi più cambiare. L'unico spazio in cui hai vero potere è questo esatto istante.</p><div class="r-quote"><p>"Il momento presente è l'unico posto dove la vita può esistere."</p></div><h2 class="r-h2">Perché l'ansia è sempre nel futuro</h2><p class="r-p">Quando senti che lo stress ti travolge, usa i tuoi sensi per tornare nel Qui e Ora. Ascolta un suono lontano. Senti il peso del tuo corpo sulla sedia. Porta la tua attenzione al respiro. Non per qualche minuto — solo per un secondo.</p><div class="r-ex"><div class="r-ex-lbl">✦ Esercizio pratico</div><p>Chiudi gli occhi e presta attenzione a 5 cose che puoi sentire fisicamente: il contatto dei piedi con il pavimento, il tessuto sotto le dita, l'aria nelle narici, il peso del corpo, il battito del cuore. Rimani qui per 60 secondi.</p></div><h2 class="r-h2">Il pensiero non sei tu</h2><p class="r-p">La maggior parte delle persone si identifica completamente con i propri pensieri. Ma c'è una distinzione fondamentale: tu sei la consapevolezza che osserva il pensiero, non il pensiero stesso. Inizia a osservare i tuoi pensieri come se fossi uno spettatore.</p><div class="r-quote"><p>"Non sei i tuoi pensieri. Sei colui che li osserva."</p></div><div class="r-ex"><div class="r-ex-lbl">✦ Pratica quotidiana</div><p>Per i prossimi 7 giorni, ogni volta che noti un pensiero ansioso, chiedi: "C'è qualcosa che devo fare concretamente adesso?" Se sì, fallo. Se no, riconosci il pensiero come pensiero — non come realtà — e torna al respiro.</p></div><button class="r-done" onclick="markDone()">✦ Ho completato questo studio</button>`},
+  {a:'James Clear',t:'Abitudini Zen: Il Potere dell\'1%',c:`<p class="r-p">Non concentrarti sull'obiettivo finale. Concentrati sul sistema e sull'identità: "sono una persona che medita ogni giorno". Inizia con un'abitudine così piccola che sia impossibile fallire.</p><div class="r-quote"><p>"Non sei il prodotto dei tuoi obiettivi. Sei il prodotto dei tuoi sistemi quotidiani."</p></div><h2 class="r-h2">Il principio del 1%</h2><p class="r-p">Se migliori dell'1% ogni giorno per un anno, diventi 37 volte migliore entro la fine dell'anno. Le piccole scelte quotidiane si compongono in risultati straordinari nel tempo.</p><div class="r-ex"><div class="r-ex-lbl">✦ La tua abitudine iniziale</div><p>Identifica un'abitudine spirituale che vorresti costruire. Riducila al minimo: meditare per 2 respiri. Bere un sorso d'acqua consapevolmente. Questo è il tuo punto di partenza — non l'obiettivo finale.</p></div><h2 class="r-h2">L'identità prima del comportamento</h2><p class="r-p">Ogni azione che compi è un voto per il tipo di persona che vuoi diventare. Quando mediti per 2 minuti, stai votando per essere "una persona presente". Con abbastanza voti, l'identità cambia.</p><button class="r-done" onclick="markDone()">✦ Ho completato questo studio</button>`},
+  {a:'Marco Aurelio',t:'Maestria Emotiva: La Via degli Stoici',c:`<p class="r-p">Gli eventi esterni non ti turbano. È la tua interpretazione degli eventi a turbarti. La maestria emotiva inizia con la distinzione fondamentale tra ciò che è nel nostro potere e ciò che non lo è.</p><div class="r-quote"><p>"Hai potere sulla tua mente, non sugli eventi esterni. Realizza questo, e troverai la forza."</p></div><h2 class="r-h2">La Dicotomia del Controllo</h2><p class="r-p">Alcune cose dipendono da noi — i nostri giudizi, i nostri impulsi, i nostri desideri. Altre non dipendono da noi — il corpo, la reputazione, le azioni degli altri. La libertà nasce quando smetti di cercare di controllare ciò che non puoi controllare.</p><div class="r-ex"><div class="r-ex-lbl">✦ L'esercizio del mattino stoico</div><p>Ogni mattina scrivi una difficoltà che potresti affrontare oggi. Poi crea due colonne: "Cosa posso controllare" e "Cosa non posso controllare". Concentra tutta la tua energia sulla prima colonna.</p></div><button class="r-done" onclick="markDone()">✦ Ho completato questo studio</button>`},
+  {a:'Thich Nhat Hanh',t:'Il Miracolo della Presenza',c:`<p class="r-p">Il miracolo non è camminare sulle acque. Il miracolo è camminare sulla terra verde nel momento presente, apprezzando la pace e la bellezza che sono disponibili adesso.</p><div class="r-quote"><p>"La pace non è qualcosa che puoi trovare nel futuro. È qualcosa che puoi coltivare in questo istante."</p></div><h2 class="r-h2">Il respiro come ancora</h2><p class="r-p">Il respiro è sempre con te. È l'ancora più affidabile al momento presente. Quando ti accorgi di essere trascinato dai pensieri, torna al respiro con la stessa tenerezza con cui porteresti un bambino smarrito verso casa.</p><div class="r-ex"><div class="r-ex-lbl">✦ Camminata consapevole</div><p>Prossima volta che cammini — anche solo da una stanza all'altra — fai 3 passi per ogni inspirazione e 3 per ogni espirazione. Senti il contatto del piede con il pavimento. Sei già arrivato.</p></div><button class="r-done" onclick="markDone()">✦ Ho completato questo studio</button>`},
+  {a:'Ryan Holiday',t:'L\'Ostacolo È la Via',c:`<p class="r-p">Gli ostacoli non si frappongono alla via — sono la via. I grandi stoici, i grandi leader, i grandi artisti: tutti hanno affrontato avversità immense. La differenza non era l'assenza di ostacoli, ma il modo in cui li usavano.</p><div class="r-quote"><p>"Dove c'è una barriera, trasformala in un trampolino."</p></div><h2 class="r-h2">Percezione, Azione, Volontà</h2><p class="r-p">La percezione — vedere le cose chiaramente, senza distorsione emotiva. L'azione — fare ciò che è necessario. La volontà — accettare ciò che non può essere cambiato, con dignità e grazia.</p><div class="r-ex"><div class="r-ex-lbl">✦ Reframe un ostacolo</div><p>Pensa a una difficoltà nella tua vita in questo momento. Scrivi: "Questo ostacolo mi sta insegnando..." e completa la frase con onestà. Cosa c'è da imparare qui?</p></div><button class="r-done" onclick="markDone()">✦ Ho completato questo studio</button>`}
+];
+function openR(i){
+  S.curS=i;const s=STUDIES[i];
+  document.getElementById('rAuthor').textContent=s.a;document.getElementById('rTitle').textContent=s.t;document.getElementById('rContent').innerHTML=s.c;
+  const r=document.getElementById('reader');r.classList.add('on');r.scrollTo(0,0);
+  updRP(S.sprog[i]);
+  r.onscroll=()=>{const p=Math.round((r.scrollTop/(r.scrollHeight-r.clientHeight))*100)||0;S.sprog[i]=Math.max(S.sprog[i],Math.min(100,p));updRP(S.sprog[i]);document.getElementById('sf'+i).style.width=S.sprog[i]+'%';document.getElementById('sc'+i).textContent=S.sprog[i]+'%';};
+}
+function updRP(p){document.getElementById('rPF').style.width=p+'%';document.getElementById('rPL').textContent=p+'%';}
+function closeR(){document.getElementById('reader').classList.remove('on');}
+function markDone(){const i=S.curS;S.sprog[i]=100;document.getElementById('sf'+i).style.width='100%';document.getElementById('sc'+i).textContent='100%';updRP(100);document.getElementById('stS').textContent=S.sprog.filter(p=>p===100).length;toast('✦ Studio completato — bravo!');setTimeout(closeR,700);}
+
+// VIDEO PLAYER
+function playVid(id, name, meta){
+  document.getElementById('vidName').textContent = name;
+  document.getElementById('vidMeta').textContent = meta;
+  const isLocal = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const wrap = document.getElementById('vidWrap');
+  if(isLocal){
+    // Elegant fallback for local: show thumbnail + open in new tab button
+    wrap.innerHTML = `
+      <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0a0a;gap:20px;padding:24px;text-align:center">
+        <img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" style="width:100%;max-width:480px;border-radius:12px;opacity:.85" onerror="this.style.display='none'">
+        <p style="font-family:var(--serif);font-size:14px;color:var(--text2);line-height:1.65;max-width:340px">
+          I video funzionano sul domínio live.<br>
+          <span style="color:var(--gold)">Aprilo ora su YouTube</span> per testare il contenuto.
+        </p>
+        <a href="https://www.youtube.com/watch?v=${id}" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:var(--gold);color:var(--bg);border-radius:100px;font-size:14px;font-weight:500;text-decoration:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Guarda su YouTube
+        </a>
+        <p style="font-size:11px;color:var(--text3)">Dopo il deploy su risvegliosereno.com i video si apriranno direttamente qui</p>
+      </div>`;
+  } else {
+    wrap.innerHTML = `<iframe id="vidFrame" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;position:absolute;inset:0"></iframe>`;
+  }
+  document.getElementById('vidModal').classList.add('on');
+}
+function closeVid(){
+  document.getElementById('vidModal').classList.remove('on');
+  document.getElementById('vidWrap').innerHTML = '<iframe id="vidFrame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:none;position:absolute;inset:0"></iframe>';
+}
+
+// MC (text fallback for AI card)
+function showMC(title,body){
+  document.getElementById('mcT').textContent=title;
+  document.getElementById('mcB').innerHTML=`<p style="font-family:var(--serif);font-size:16px;color:var(--text);line-height:1.85;font-weight:300">${body}</p><br><p style="font-family:var(--serif);font-size:14px;color:var(--text2);line-height:1.75;font-style:italic">Pratica questa tecnica per 7 giorni consecutivi e osserva i cambiamenti nella tua vita interiore.</p>`;
+  document.getElementById('mcModal').classList.add('on');
+}
+
+// DIARIO
+function setDtab(el,type){
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('on'));el.classList.add('on');
+  document.getElementById('dQ').textContent=DQ[type];document.getElementById('dTa').value='';document.getElementById('dRef').classList.remove('on');
+}
+function subD(){
+  const txt=document.getElementById('dTa').value.trim();
+  if(!txt){toast('Scrivi qualcosa prima di confermare');return;}
+  const btn=document.getElementById('dBtn');btn.disabled=true;btn.innerHTML='Elaborando…';
+  S.entries.unshift({date:new Date().toLocaleDateString('it-IT'),text:txt});
+  setTimeout(()=>{
+    document.getElementById('dRtxt').textContent=REFLEX[Math.floor(Math.random()*REFLEX.length)];
+    document.getElementById('dRef').classList.add('on');
+    btn.disabled=false;btn.innerHTML='Conferma <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+    toast('✦ Riflessione salvata');renderHist();
+  },1100);
+}
+function renderHist(){
+  if(!S.entries.length)return;const h=document.getElementById('dHist');h.style.display='block';
+  h.innerHTML='<div class="d-hlbl">Voci precedenti</div>'+S.entries.slice(0,3).map(e=>`<div class="d-hitem"><div class="d-hdate">${e.date}</div><div class="d-htxt">${e.text.slice(0,110)}${e.text.length>110?'…':''}</div></div>`).join('');
+}
+
+// AI MODAL
+function openAI(){document.getElementById('aiModal').classList.add('on');document.getElementById('aiRes').classList.remove('on');document.getElementById('aiLoad').classList.remove('on');}
+function closeAI(){document.getElementById('aiModal').classList.remove('on');}
+const FALLBACK={
+  ansioso:`Siediti comodamente e chiudi gli occhi.\n\nPorta la tua attenzione al respiro. Non cercare di cambiarlo — semplicemente osservalo.\n\nInspira lentamente contando fino a quattro... uno... due... tre... quattro.\nTrattieni per un momento...\nEspira lentamente contando fino a sei.\n\nL'ansia cerca di portarti nel futuro. Ma il futuro non esiste ancora. Esiste solo questo respiro.\n\nOgni volta che la mente si allontana, riportala gentilmente qui. Non con forza, ma con tenerezza.\n\nSei al sicuro. Sei qui. Sei intero.`,
+  sereno:`Siediti in un modo che ti permetta di sentirti comodo e sveglio.\n\nChiudi gli occhi e lascia che il corpo si assesti.\n\nNotate la qualità di questo momento. C'è già quiete qui — non devi crearla, devi semplicemente riconoscerla.\n\nIl tuo respiro va e viene come le onde del mare.\n\nIn questo momento, non hai niente da fare. Solo questo.\n\nSei esattamente dove devi essere.`,
+  stanco:`Lascia che il corpo si appesantisca sulla sedia.\n\nNon devi fare nulla. Non devi essere forte. Puoi semplicemente essere.\n\nOgni espirazione porta via un po' del peso che hai portato oggi.\n\nSei umano. Stai facendo del tuo meglio. Ed è abbastanza.\n\nRespira. Lascia andare.`,
+};
+async function genMed(){
+  const mood=document.getElementById('aiMood').value;const time=document.getElementById('aiTime').value;
+  const btn=document.getElementById('aiBtn');btn.disabled=true;
+  document.getElementById('aiLoad').classList.add('on');document.getElementById('aiRes').classList.remove('on');
+  const moodMap={ansioso:'ansioso e stressato',stanco:'stanco e svuotato',arrabbiato:'arrabbiato e frustrato',triste:'triste e malinconico',confuso:'confuso con la mente affollata',sereno:'abbastanza sereno',grato:'grato e presente'};
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`Sei un maestro di meditazione con esperienza nella tradizione zen e stoica.\nL'utente si sente ${moodMap[mood]} e ha ${time} minuti.\nCrea una meditazione guidata personalizzata in italiano, con tono caldo, intimo e poetico.\nDeve: iniziare con il respiro, essere appropriata per lo stato emotivo, durare circa ${time} minuti se letta lentamente, concludersi con un'affermazione di forza interiore.\nScrivi SOLO la meditazione, senza introduzioni. Inizia direttamente.`}]})});
+    const d=await res.json();const txt=d.content?.[0]?.text||FALLBACK[mood]||FALLBACK.sereno;
+    document.getElementById('aiLoad').classList.remove('on');document.getElementById('aiTxt').textContent=txt;document.getElementById('aiRes').classList.add('on');
+  }catch(e){
+    document.getElementById('aiLoad').classList.remove('on');document.getElementById('aiTxt').textContent=FALLBACK[mood]||FALLBACK.sereno;document.getElementById('aiRes').classList.add('on');
+  }
+  btn.disabled=false;
+}
+
+// TOAST
+let tT;
+function toast(m){const el=document.getElementById('toastEl');el.textContent=m;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2600);}
+
+// INIT
+(()=>{const h=new Date().getHours();const lbl=document.getElementById('hLbl');if(lbl)lbl.textContent=h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';})();
+</script>
+</body>
+</html>
